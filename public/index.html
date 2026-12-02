@@ -16,7 +16,7 @@
       <a class="brand" href="/" aria-label="ASUS Light 首页"><span class="brand-mark"><i data-lucide="sun-medium"></i></span><span>ASUS <strong>LIGHT</strong><small>LOCAL CONTROL</small></span></a>
       <div class="connection"><span class="status-dot" id="connection-dot"></span><span id="connection-text" role="status">正在连接设备</span><button class="icon-button" id="refresh" type="button" title="刷新设备" aria-label="刷新设备"><i data-lucide="refresh-cw"></i></button></div>
     </header>
-    <div class="page-heading"><div><p class="eyebrow">ROG ZEPHYRUS G14 <span>/</span> GA403WP</p><h1>灯光控制</h1></div><span class="local-label"><i data-lucide="lock-keyhole"></i>仅本机连接</span></div>
+    <div class="page-heading"><div><p class="eyebrow">ROG ZEPHYRUS G14 <span>/</span> GA403WP</p><h1>灯光控制</h1></div><span class="local-label"><i data-lucide="lock-keyhole"></i>本机直连 HID</span></div>
     <nav class="tabs" aria-label="页面视图"><button class="tab active" id="control-tab" type="button" aria-pressed="true"><i data-lucide="sliders-horizontal"></i>灯光</button><button class="tab" id="diagnostic-tab" type="button" aria-pressed="false"><i data-lucide="activity"></i>设备与记录</button></nav>
     <div id="message" class="message" role="status" hidden></div>
     <main id="control-view" class="controls-grid">
@@ -40,8 +40,8 @@
         <div class="section-footer"><span id="slash-status" class="apply-status" role="status">未应用</span><button class="apply-button" id="slash-apply" type="submit"><i data-lucide="check"></i><span>应用 A 面设置</span></button></div>
       </form>
     </main>
-    <main id="diagnostic-view" hidden><section class="diagnostics"><h2>设备接口</h2><dl class="device-details"><div><dt>适配配置</dt><dd>GA403WP / 0B05:19B6</dd></div><div><dt>键盘背光</dt><dd id="keyboard-device">—</dd></div><div><dt>A 面灯带</dt><dd id="slash-device">—</dd></div><div><dt>连接范围</dt><dd>127.0.0.1 · 本机</dd></div></dl><div class="log-heading"><h2>操作记录</h2><span id="log-count">0 条</span></div><ol id="event-log" class="event-log"><li class="empty-log">暂无操作记录</li></ol></section></main>
-    <footer class="page-footer"><span><span class="footer-dot"></span>ASUS LIGHT <span class="version">v0.1.0</span></span><span id="last-update">等待设备状态</span></footer>
+    <main id="diagnostic-view" hidden><section class="diagnostics"><h2>设备接口</h2><dl class="device-details"><div><dt>适配配置</dt><dd>GA403WP / 0B05:19B6</dd></div><div><dt>键盘背光</dt><dd id="keyboard-device">—</dd></div><div><dt>A 面灯带</dt><dd id="slash-device">—</dd></div><div><dt>连接方式</dt><dd>HID · 本机直连</dd></div></dl><div class="log-heading"><h2>操作记录</h2><span id="log-count">0 条</span></div><ol id="event-log" class="event-log"><li class="empty-log">暂无操作记录</li></ol></section></main>
+    <footer class="page-footer"><span><span class="footer-dot"></span>ASUS LIGHT <span class="version">v1.0.0</span></span><span id="last-update">等待设备状态</span></footer>
   </div>
   <dialog id="palette-dialog" class="palette-dialog" aria-labelledby="palette-dialog-title"><form id="palette-form"><h2 id="palette-dialog-title">添加颜色</h2><div class="palette-dialog-fields"><input id="palette-color" type="color" value="#ffffff" aria-label="选择收藏颜色"><div><label for="palette-hex">色值</label><input id="palette-hex" type="text" value="#FFFFFF" pattern="#[0-9a-fA-F]{6}" maxlength="7" required spellcheck="false" autocomplete="off"></div></div><div class="palette-dialog-actions"><button id="palette-cancel" type="button">取消</button><button id="palette-save" type="submit">添加</button></div></form></dialog>
 </body>

@@ -10,6 +10,40 @@ const colorNames = { '#ffffff': '白色', '#ff4040': '红色', '#ffb52e': '琥�
 let palette = loadPalette();
 let selectedColor = palette[0];
 
+// Desktop build: Tauri injects __TAURI_INTERNALS__ and the Rust side talks to
+// the HID device directly. Opened as a plain page (npm start) it falls back to
+// the local HTTP server, so both entry points stay usable.
+const nativeInvoke = globalThis.__TAURI_INTERNALS__?.invoke
+  ? (command, args) => globalThis.__TAURI_INTERNALS__.invoke(command, args)
+  : null;
+const errorText = error => typeof error === 'string' ? error : error?.message ?? String(error);
+
+async function readState() {
+  if (nativeInvoke) return nativeInvoke('read_state');
+  const response = await fetch('/api/state', { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`服务响应异常 (${response.status})`);
+  return response.json();
+}
+
+async function applyLighting(target, settings) {
+  if (nativeInvoke) {
+    try {
+      return await nativeInvoke('apply', { target, settings });
+    } catch (error) {
+      throw new Error(errorText(error));
+    }
+  }
+  const response = await fetch(`/api/apply/${target}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Control-Token': token },
+    body: JSON.stringify(settings),
+    signal: AbortSignal.timeout(20000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || `请求失败 (${response.status})`);
+  return result;
+}
+
 function loadPalette() {
   try {
     const saved = JSON.parse(localStorage.getItem(paletteKey));
@@ -295,9 +329,7 @@ function renderEvents(events) {
 async function refresh({ initial = false } = {}) {
   element('refresh').classList.add('loading');
   try {
-    const response = await fetch('/api/state', { signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error(`服务响应异常 (${response.status})`);
-    const state = await response.json();
+    const state = await readState();
     token = state.token;
     connected = state.device;
     if (!hydrated || initial) {
@@ -327,8 +359,8 @@ async function refresh({ initial = false } = {}) {
     connected = { keyboard: false, slash: false };
     token = '';
     element('connection-dot').className = 'status-dot error';
-    element('connection-text').textContent = '本地服务未连接';
-    message(`无法连接本地服务：${error.message}`, true);
+    element('connection-text').textContent = '设备状态不可用';
+    message(`无法读取设备状态：${errorText(error)}`, true);
   } finally {
     element('refresh').classList.remove('loading');
     updateButtons();
@@ -351,20 +383,13 @@ for (const target of targets) {
     status(target, '正在发送…');
     message('');
     try {
-      const response = await fetch(`/api/apply/${target}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Control-Token': token },
-        body: JSON.stringify(settings),
-        signal: AbortSignal.timeout(20000)
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `请求失败 (${response.status})`);
+      const result = await applyLighting(target, settings);
       status(target, settings.enabled ? '已发送 · 开启' : '已发送 · 关闭', 'success');
       if (result.warning) message(`灯光已应用，但配置保存失败：${result.warning}`, true);
       await refresh();
     } catch (error) {
       status(target, '发送未确认', 'error');
-      message(`${target === 'keyboard' ? '键盘' : 'A 面'}操作未确认：${error.message}。部分命令可能已生效，请观察设备后重试。`, true);
+      message(`${target === 'keyboard' ? '键盘' : 'A 面'}操作未确认：${errorText(error)}。部分命令可能已生效，请观察设备后重试。`, true);
     } finally {
       busy = false;
       for (const form of document.querySelectorAll('form')) form.inert = false;

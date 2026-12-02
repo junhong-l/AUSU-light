@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ASUS Light",
+  "version": "1.0.0",
+  "identifier": "com.junhong.asuslight",
+  "build": {
+    "frontendDist": "../public"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ASUS Light · 灯光控制",
+        "width": 1120,
+        "height": 900,
+        "minWidth": 880,
+        "minHeight": 620,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "Junhong",
+    "shortDescription": "ROG 幻 14 GA403WP 键盘与 A 面灯光控制",
+    "longDescription": "本机 HID 灯光控制：键盘背光与 A 面 Slash 灯带，无后台常驻服务。",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["SimpChinese"],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}
